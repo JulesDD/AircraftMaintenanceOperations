@@ -3,38 +3,7 @@
 [TestClass]
 public class AdjustInventoryCommandHandlerTests
 {
-    public class TestEventPublisher : IEventPublisher
-    {
-        public List<object> PublishedEvents { get; } = new();
-
-        public Task PublishAsync<T>(T @event, CancellationToken cancellationToken)
-        {
-            PublishedEvents.Add(@event!);
-            return Task.CompletedTask;
-        }
-    }
-
-    public class TestCurrentUserService : ICurrentUserService
-    {
-        private readonly Guid _domainUserId;
-
-        public TestCurrentUserService(Guid domainUserId)
-        {
-            _domainUserId = domainUserId;
-        }
-
-        public Guid UserId => _domainUserId;
-
-        public IReadOnlyCollection<string> Roles =>
-            Array.Empty<string>();
-
-        public Task<Guid> GetDomainUserIdAsync(CancellationToken cancellationToken)
-        {
-            return Task.FromResult(_domainUserId);
-        }
-    }
-
-    private AircraftMaintenanceDbContext CreateDbContext()
+    private static AircraftMaintenanceDbContext CreateDbContext()
     {
         var options = new DbContextOptionsBuilder<AircraftMaintenanceDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -43,262 +12,170 @@ public class AdjustInventoryCommandHandlerTests
         return new AircraftMaintenanceDbContext(options);
     }
 
+    private static InventoryPart CreatePart() =>
+        InventoryPart.Create("BRK-001", "Brake Assembly", InventoryPartType.Rotable, 5);
+
+    private static InventoryLocation CreateLocation() =>
+        InventoryLocation.Create("A-01", "Calgary Hangar");
+
+    private static AdjustInventoryCommandHandler CreateHandler(
+        AircraftMaintenanceDbContext dbContext,
+        Guid userId,
+        params string[] roles) =>
+        new(dbContext, new FakeCurrentUserService(userId, roles));
+
     [TestMethod]
     public async Task Handle_WithPositiveAdjustment_ShouldIncreaseStockAndCreateTransaction()
     {
-        // Arrange
         await using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var part = CreatePart();
+        var location = CreateLocation();
+        var stock = InventoryStock.Create(part, 10, location, InventoryCondition.Serviceable);
 
-        var performedByUserId = Guid.NewGuid();
-
-        var inventoryPart = InventoryPart.Create(
-            "BRK-001",
-            "Brake Assembly",
-            InventoryPartType.Rotable,
-            10,
-            5,
-            "A-01");
-
-        dbContext.InventoryParts.Add(inventoryPart);
+        dbContext.InventoryParts.Add(part);
+        dbContext.InventoryLocations.Add(location);
+        dbContext.InventoryStocks.Add(stock);
         await dbContext.SaveChangesAsync();
 
-        var currentUser = new FakeCurrentUserService(performedByUserId);
-        var testEventPublisher = new TestEventPublisher();
-
-        var handler = new AdjustInventoryCommandHandler(
-            dbContext,
-            currentUser,
-            testEventPublisher);
-
+        var handler = CreateHandler(dbContext, userId, "InventoryClerk");
         var command = new AdjustInventoryCommand(
-            inventoryPart.Id,
-            5,
-            "Physical inventory count correction");
+            part.Id, 5, location.Id, InventoryCondition.Serviceable, "Physical count correction");
 
-        // Act
-        var result = await handler.Handle(
-            command,
-            CancellationToken.None);
+        var result = await handler.Handle(command, CancellationToken.None);
 
-        // Assert
-        var updatedInventory = await dbContext.InventoryParts.FirstAsync(x => x.Id == inventoryPart.Id);
-        var transaction = await dbContext.InventoryTransactions.FirstOrDefaultAsync(x => x.Id == result.Id);
+        var updatedStock = await dbContext.InventoryStocks.SingleAsync();
+        var transaction = await dbContext.InventoryTransactions.SingleAsync(t => t.Id == result.Id);
 
-        Assert.AreEqual(15, updatedInventory.QuantityOnHand);
-        
-        Assert.AreEqual(1, testEventPublisher.PublishedEvents.Count);
-        var publishedEvent = testEventPublisher.PublishedEvents.Single() as InventoryAdjustedEvent;
-        Assert.IsNotNull(publishedEvent);
-        Assert.AreEqual(inventoryPart.Id, publishedEvent.InventoryPartId);
-        Assert.AreEqual(performedByUserId, publishedEvent.AdjustedByUserId);
-        Assert.AreNotEqual(Guid.Empty, publishedEvent.EventId);
-        Assert.AreNotEqual(default(DateTimeOffset), publishedEvent.OccurredAt);
-        Assert.AreEqual(5, publishedEvent.Quantity);
-        Assert.AreEqual("Physical inventory count correction", publishedEvent.Reason);
-
-        Assert.IsNotNull(transaction);
+        Assert.AreEqual(15, updatedStock.Quantity);
+        Assert.AreEqual(part.Id, transaction.InventoryPartId);
+        Assert.AreEqual(location.Id, transaction.InventoryLocationId);
+        Assert.AreEqual(InventoryCondition.Serviceable, transaction.Condition);
         Assert.AreEqual(InventoryTransactionType.Adjustment, transaction.TransactionType);
         Assert.AreEqual(5, transaction.Quantity);
         Assert.AreEqual(10, transaction.QuantityBefore);
         Assert.AreEqual(15, transaction.QuantityAfter);
-        Assert.AreEqual(performedByUserId, transaction.PerformedByUserId);
+        Assert.AreEqual(userId, transaction.PerformedByUserId);
         Assert.IsNull(transaction.WorkOrderId);
-        Assert.AreEqual("Physical inventory count correction", transaction.Reason);
+        Assert.AreEqual("Physical count correction", transaction.Reason);
     }
 
     [TestMethod]
     public async Task Handle_WithNegativeAdjustment_ShouldDecreaseStockAndCreateTransaction()
     {
-        // Arrange
         await using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var part = CreatePart();
+        var location = CreateLocation();
+        var stock = InventoryStock.Create(part, 10, location, InventoryCondition.Serviceable);
 
-        var performedByUserId = Guid.NewGuid();
-
-        var inventoryPart = InventoryPart.Create(
-            "BRK-002",
-            "Brake Assembly",
-            InventoryPartType.Rotable,
-            10,
-            5,
-            "A-02");
-
-        dbContext.InventoryParts.Add(inventoryPart);
+        dbContext.InventoryParts.Add(part);
+        dbContext.InventoryLocations.Add(location);
+        dbContext.InventoryStocks.Add(stock);
         await dbContext.SaveChangesAsync();
 
-        var currentUser = new TestCurrentUserService(performedByUserId);
-        var testEventPublisher = new TestEventPublisher();
-
-        var handler = new AdjustInventoryCommandHandler(
-            dbContext,
-            currentUser,
-            testEventPublisher);
-
+        var handler = CreateHandler(dbContext, userId, "InventoryClerk");
         var command = new AdjustInventoryCommand(
-            inventoryPart.Id,
-            -4,
-            "Damaged inventory correction");
+            part.Id, -4, location.Id, InventoryCondition.Serviceable, "Damaged stock correction");
 
-        // Act
-        var result = await handler.Handle(
-            command,
-            CancellationToken.None);
+        var result = await handler.Handle(command, CancellationToken.None);
 
-        // Assert
-        var updatedInventory = await dbContext.InventoryParts.FirstAsync(x => x.Id == inventoryPart.Id);
+        var updatedStock = await dbContext.InventoryStocks.SingleAsync();
+        var transaction = await dbContext.InventoryTransactions.SingleAsync(t => t.Id == result.Id);
 
-        var transaction = await dbContext.InventoryTransactions.FirstOrDefaultAsync(x => x.Id == result.Id);
-
-        Assert.AreEqual(6, updatedInventory.QuantityOnHand);
-
-        Assert.AreEqual(1, testEventPublisher.PublishedEvents.Count);
-        var publishedEvent = testEventPublisher.PublishedEvents.Single() as InventoryAdjustedEvent;
-        Assert.IsNotNull(publishedEvent);
-        Assert.AreEqual(inventoryPart.Id, publishedEvent.InventoryPartId);
-        Assert.AreEqual(performedByUserId, publishedEvent.AdjustedByUserId);
-        Assert.AreNotEqual(Guid.Empty, publishedEvent.EventId);
-        Assert.AreNotEqual(default(DateTimeOffset), publishedEvent.OccurredAt);
-
-        Assert.AreEqual(-4, publishedEvent.Quantity);
-        Assert.AreEqual("Damaged inventory correction", publishedEvent.Reason);
-
-        Assert.IsNotNull(transaction);
+        Assert.AreEqual(6, updatedStock.Quantity);
         Assert.AreEqual(InventoryTransactionType.Adjustment, transaction.TransactionType);
         Assert.AreEqual(4, transaction.Quantity);
         Assert.AreEqual(10, transaction.QuantityBefore);
         Assert.AreEqual(6, transaction.QuantityAfter);
-        Assert.AreEqual(performedByUserId, transaction.PerformedByUserId);
-        Assert.IsNull(transaction.WorkOrderId);
-        Assert.AreEqual(
-            "Damaged inventory correction",
-            transaction.Reason);
+        Assert.AreEqual(userId, transaction.PerformedByUserId);
+        Assert.AreEqual("Damaged stock correction", transaction.Reason);
     }
 
     [TestMethod]
-    public async Task Handle_WithZeroAdjustment_ShouldThrowAndNotCreateTransaction()
+    public async Task Handle_WithZeroAdjustment_ShouldThrowAndLeaveStockUnchanged()
     {
-        // Arrange
         await using var dbContext = CreateDbContext();
+        var part = CreatePart();
+        var location = CreateLocation();
+        var stock = InventoryStock.Create(part, 10, location, InventoryCondition.Serviceable);
 
-        var inventoryPart = InventoryPart.Create(
-            "BRK-003",
-            "Brake Assembly",
-            InventoryPartType.Rotable,
-            10,
-            5,
-            "A-03");
-
-        dbContext.InventoryParts.Add(inventoryPart);
+        dbContext.InventoryParts.Add(part);
+        dbContext.InventoryLocations.Add(location);
+        dbContext.InventoryStocks.Add(stock);
         await dbContext.SaveChangesAsync();
 
-        var currentUser = new TestCurrentUserService(Guid.NewGuid());
-        var testEventPublisher = new TestEventPublisher();
-
-        var handler = new AdjustInventoryCommandHandler(
-            dbContext,
-            currentUser,
-            testEventPublisher);
-
+        var handler = CreateHandler(dbContext, Guid.NewGuid(), "InventoryClerk");
         var command = new AdjustInventoryCommand(
-            inventoryPart.Id,
-            0,
-            "Invalid zero adjustment");
+            part.Id, 0, location.Id, InventoryCondition.Serviceable, "Zero adjustment");
 
-        // Act & Assert
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None));
+        await Assert.ThrowsExactlyAsync<ArgumentException>(() => handler.Handle(command, CancellationToken.None));
 
-        var updatedInventory = await dbContext.InventoryParts.FirstAsync(x => x.Id == inventoryPart.Id);
-
-        Assert.AreEqual(10, updatedInventory.QuantityOnHand);
-        Assert.AreEqual(0, testEventPublisher.PublishedEvents.Count);
+        Assert.AreEqual(10, (await dbContext.InventoryStocks.SingleAsync()).Quantity);
         Assert.AreEqual(0, await dbContext.InventoryTransactions.CountAsync());
     }
 
     [TestMethod]
-    public async Task Handle_WhenAdjustmentWouldMakeStockNegative_ShouldThrowAndNotCreateTransaction()
+    public async Task Handle_WhenAdjustmentWouldMakeStockNegative_ShouldThrowAndLeaveStockUnchanged()
     {
-        // Arrange
         await using var dbContext = CreateDbContext();
+        var part = CreatePart();
+        var location = CreateLocation();
+        var stock = InventoryStock.Create(part, 5, location, InventoryCondition.Serviceable);
 
-        var inventoryPart = InventoryPart.Create(
-            "BRK-004",
-            "Brake Assembly",
-            InventoryPartType.Rotable,
-            5,
-            2,
-            "A-04");
-
-        dbContext.InventoryParts.Add(inventoryPart);
+        dbContext.InventoryParts.Add(part);
+        dbContext.InventoryLocations.Add(location);
+        dbContext.InventoryStocks.Add(stock);
         await dbContext.SaveChangesAsync();
 
-        var currentUser = new TestCurrentUserService(Guid.NewGuid());
-        var testEventPublisher = new TestEventPublisher();
-
-        var handler = new AdjustInventoryCommandHandler(
-            dbContext,
-            currentUser,
-            testEventPublisher);
-
+        var handler = CreateHandler(dbContext, Guid.NewGuid(), "InventoryClerk");
         var command = new AdjustInventoryCommand(
-            inventoryPart.Id,
-            -10,
-            "Invalid negative adjustment");
+            part.Id, -10, location.Id, InventoryCondition.Serviceable, "Invalid reduction");
 
-        // Act & Assert
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None));
+        await Assert.ThrowsExactlyAsync<ArgumentException>(() => handler.Handle(command, CancellationToken.None));
 
-        var updatedInventory = await dbContext.InventoryParts.FirstAsync(x => x.Id == inventoryPart.Id);
-
-        Assert.AreEqual(5, updatedInventory.QuantityOnHand);
+        Assert.AreEqual(5, (await dbContext.InventoryStocks.SingleAsync()).Quantity);
         Assert.AreEqual(0, await dbContext.InventoryTransactions.CountAsync());
-        Assert.AreEqual(0, testEventPublisher.PublishedEvents.Count);
-
     }
 
     [TestMethod]
-    public async Task Handle_WithMissingInventoryPart_ShouldThrowAndNotCreateTransaction()
+    public async Task Handle_WithoutInventoryAuthorization_ShouldThrow()
     {
-        // Arrange
         await using var dbContext = CreateDbContext();
-
-        var currentUser = new TestCurrentUserService(Guid.NewGuid());
-        var testEventPublisher = new TestEventPublisher();
-
-        var handler = new AdjustInventoryCommandHandler(
-            dbContext,
-            currentUser,
-            testEventPublisher);
-
+        var handler = CreateHandler(dbContext, Guid.NewGuid(), "Technician");
         var command = new AdjustInventoryCommand(
-            Guid.NewGuid(),
-            5,
-            "Missing inventory part");
+            Guid.NewGuid(), 5, Guid.NewGuid(), InventoryCondition.Serviceable, "Unauthorized");
 
-        // Act & Assert
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => handler.Handle(
-                command,
-                CancellationToken.None));
+        await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => handler.Handle(command, CancellationToken.None));
 
         Assert.AreEqual(0, await dbContext.InventoryTransactions.CountAsync());
-        Assert.AreEqual(0, testEventPublisher.PublishedEvents.Count);
     }
 
-    private sealed class FakeCurrentUserService : ICurrentUserService
+    [TestMethod]
+    public async Task Handle_WithMissingStockBalance_ShouldThrowAndNotCreateTransaction()
     {
-        private readonly Guid _userId;
-        public FakeCurrentUserService(Guid userId)
-        {
-            _userId = userId;
-        }
+        await using var dbContext = CreateDbContext();
+        var part = CreatePart();
+        var location = CreateLocation();
 
-        public Guid UserId => _userId;
+        dbContext.InventoryParts.Add(part);
+        dbContext.InventoryLocations.Add(location);
+        await dbContext.SaveChangesAsync();
 
-        public Task<Guid> GetDomainUserIdAsync(CancellationToken cancellationToken)
-        {
-            return Task.FromResult(_userId);
-        }
+        var handler = CreateHandler(dbContext, Guid.NewGuid(), "InventoryClerk");
+        var command = new AdjustInventoryCommand(
+            part.Id, 5, location.Id, InventoryCondition.Serviceable, "Missing balance");
 
-        public IReadOnlyCollection<string> Roles =>
-            Array.Empty<string>();
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None));
+
+        Assert.AreEqual(0, await dbContext.InventoryTransactions.CountAsync());
+    }
+
+    private sealed class FakeCurrentUserService(Guid userId, IEnumerable<string> roles) : ICurrentUserService
+    {
+        public Guid UserId => userId;
+        public IReadOnlyCollection<string> Roles { get; } = roles.ToArray();
+
+        public Task<Guid> GetDomainUserIdAsync(CancellationToken cancellationToken) => Task.FromResult(userId);
     }
 }

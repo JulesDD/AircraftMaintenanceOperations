@@ -5,7 +5,6 @@ public record InventoryDto
     string PartNumber,
     string Description,
     InventoryPartType InventoryPartType,
-    int Quantity,
     int MinimumQuantity,
-    string Location
+    IEnumerable<InventoryStockDto> StockBalances
 );

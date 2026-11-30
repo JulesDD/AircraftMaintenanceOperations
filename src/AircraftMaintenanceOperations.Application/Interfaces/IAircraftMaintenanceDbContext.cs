@@ -9,6 +9,7 @@ public interface IAircraftMaintenanceDbContext
     DbSet<WorkOrder> WorkOrders { get; }
     DbSet<InventoryPart> InventoryParts { get; }
     DbSet<InventoryUsage> InventoryUsages { get; }
+    DbSet<InventoryIssue> InventoryIssues { get; }
     DbSet<InventoryTransaction> InventoryTransactions { get; }
     DbSet<InventoryStock> InventoryStocks { get; }
     DbSet<InventoryLocation> InventoryLocations { get; }

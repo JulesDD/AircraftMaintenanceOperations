@@ -7,16 +7,23 @@ public class GetInventoryByIdQueryHandler(IAircraftMaintenanceDbContext DbContex
         var inventoryItem = await DbContext.InventoryParts
             .AsNoTracking()
             .Where(i => i.Id == request.InventoryId)
-            .OrderBy(i => i.PartNumber)
+            .Select(i => new InventoryDto(
+                i.PartNumber,
+                i.Description,
+                i.Type,
+                i.MinimumQuantity,
+                DbContext.InventoryStocks
+                    .Where(s => s.InventoryPartId == i.Id)
+                    .Select(s => new InventoryStockDto(
+                        s.InventoryLocationId,
+                        s.Location.Name,
+                        s.Condition,
+                        s.Quantity
+                    ))
+                    .ToList()
+            ))
             .FirstOrDefaultAsync(cancellationToken);
-        
-        return new GetInventoryByIdQueryResult(inventoryItem == null ? null : new InventoryDto(
-            inventoryItem.PartNumber,
-            inventoryItem.Description,
-            inventoryItem.Type,
-            inventoryItem.QuantityOnHand,
-            inventoryItem.MinimumQuantity,
-            inventoryItem.Location
-        ));
+
+        return new GetInventoryByIdQueryResult(inventoryItem);
     }
 }
