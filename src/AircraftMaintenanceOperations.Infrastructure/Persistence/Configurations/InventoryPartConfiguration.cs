@@ -11,5 +11,6 @@ public class InventoryPartConfiguration : IEntityTypeConfiguration<InventoryPart
         builder.Property(ip => ip.Description).IsRequired().HasMaxLength(200);
         builder.Property(ip => ip.Type).IsRequired();
         builder.Property(ip => ip.MinimumQuantity).IsRequired();
+        builder.Property(ip => ip.TrackingMode).IsRequired();
     }
 }
