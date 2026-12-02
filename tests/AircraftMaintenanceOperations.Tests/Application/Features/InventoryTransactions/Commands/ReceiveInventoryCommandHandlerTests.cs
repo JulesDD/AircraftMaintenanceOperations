@@ -19,6 +19,7 @@ public class ReceiveInventoryCommandHandlerTests
             "BRK-001",
             "Brake Assembly",
             InventoryPartType.Rotable,
+            InventoryTrackingMode.SerialTracked,
             5);
     }
 

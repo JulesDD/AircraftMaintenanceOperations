@@ -13,7 +13,7 @@ public class IssueInventoryCommandHandlerTests
     }
 
     private static InventoryPart CreatePart() =>
-        InventoryPart.Create("BRK-001", "Brake Assembly", InventoryPartType.Rotable, 5);
+        InventoryPart.Create("BRK-001", "Brake Assembly", InventoryPartType.Rotable, InventoryTrackingMode.SerialTracked, 5);
 
     private static InventoryLocation CreateLocation() =>
         InventoryLocation.Create("A-01", "Calgary Hangar");

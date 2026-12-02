@@ -16,6 +16,7 @@ public class CreateInventoryCommandHandler(IAircraftMaintenanceDbContext DbConte
             command.PartNumber,
             command.Description,
             command.Type,
+            command.InventoryTrackingMode,
             command.MinimumQuantity);
 
         DbContext.InventoryParts.Add(inventoryPart);
