@@ -90,6 +90,172 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.ToTable("Aircrafts");
                 });
 
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryIssue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Condition")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateIssued")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InventoryLocationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InventoryPartId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("IssuedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("QuantityIssued")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryLocationId");
+
+                    b.HasIndex("InventoryPartId");
+
+                    b.HasIndex("WorkOrderId");
+
+                    b.ToTable("InventoryIssues", t =>
+                        {
+                            t.HasCheckConstraint("CK_InventoryIssues_QuantityIssued", "[QuantityIssued] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryLocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("InventoryLocations");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryLot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateReceived")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InventoryPartId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LotNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Manufacturer")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Supplier")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryPartId", "Manufacturer", "LotNumber")
+                        .IsUnique();
+
+                    b.ToTable("InventoryLot");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryLotStock", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Condition")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InventoryLocationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InventoryLotId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryLocationId");
+
+                    b.HasIndex("InventoryLotId", "InventoryLocationId", "Condition")
+                        .IsUnique();
+
+                    b.ToTable("InventoryLotStock");
+                });
+
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryPart", b =>
                 {
                     b.Property<Guid>("Id")
@@ -104,10 +270,6 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("Location")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("MinimumQuantity")
                         .HasColumnType("int");
 
@@ -119,7 +281,7 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("QuantityOnHand")
+                    b.Property<int>("TrackingMode")
                         .HasColumnType("int");
 
                     b.Property<int>("Type")
@@ -127,7 +289,135 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PartNumber")
+                        .IsUnique();
+
                     b.ToTable("InventoryParts");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventorySerialNumber", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Condition")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("InventoryLocationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("InventoryLotId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InventoryPartId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SerialNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryLocationId");
+
+                    b.HasIndex("InventoryLotId");
+
+                    b.HasIndex("InventoryPartId", "SerialNumber")
+                        .IsUnique();
+
+                    b.ToTable("InventorySerialNumbers");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventorySerialNumberHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InventorySerialNumberId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("NewCondition")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NewStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PerformedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("PreviousCondition")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PreviousStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventorySerialNumberId", "OccurredAtUtc");
+
+                    b.ToTable("InventorySerialNumberHistories");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryStock", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Condition")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InventoryLocationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InventoryPartId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryLocationId");
+
+                    b.HasIndex("InventoryPartId", "InventoryLocationId", "Condition")
+                        .IsUnique();
+
+                    b.ToTable("InventoryStocks");
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryTransaction", b =>
@@ -136,8 +426,14 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("Condition")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InventoryLocationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("InventoryPartId")
                         .HasColumnType("uniqueidentifier");
@@ -717,6 +1013,118 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("CurrentPilot");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryIssue", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryLocation", "InventoryLocation")
+                        .WithMany()
+                        .HasForeignKey("InventoryLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryPart", "InventoryPart")
+                        .WithMany()
+                        .HasForeignKey("InventoryPartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.WorkOrder", "WorkOrder")
+                        .WithMany()
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("InventoryLocation");
+
+                    b.Navigation("InventoryPart");
+
+                    b.Navigation("WorkOrder");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryLot", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryPart", "Part")
+                        .WithMany()
+                        .HasForeignKey("InventoryPartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Part");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryLotStock", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryLocation", "Location")
+                        .WithMany()
+                        .HasForeignKey("InventoryLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryLot", "Lot")
+                        .WithMany()
+                        .HasForeignKey("InventoryLotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Lot");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventorySerialNumber", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryLocation", "Location")
+                        .WithMany()
+                        .HasForeignKey("InventoryLocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryLot", "Lot")
+                        .WithMany()
+                        .HasForeignKey("InventoryLotId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryPart", "Part")
+                        .WithMany()
+                        .HasForeignKey("InventoryPartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Lot");
+
+                    b.Navigation("Part");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventorySerialNumberHistory", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventorySerialNumber", "SerialNumber")
+                        .WithMany()
+                        .HasForeignKey("InventorySerialNumberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SerialNumber");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryStock", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryLocation", "Location")
+                        .WithMany()
+                        .HasForeignKey("InventoryLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryPart", "Part")
+                        .WithMany()
+                        .HasForeignKey("InventoryPartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Part");
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryTransaction", b =>

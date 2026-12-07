@@ -15,15 +15,14 @@ public class InventorySerialNumber : BaseEntity
     private InventorySerialNumber() { }
 
     public static InventorySerialNumber Create(
-        Guid partId,
         InventoryPart part,
         string serialNumber,
         InventoryCondition condition,
         InventoryLocation? location = null,
         InventoryLot? lot = null)
     {
-        if (partId == Guid.Empty) throw new ArgumentException("Inventory part ID is required.", nameof(partId));
         if (part is null) throw new ArgumentNullException(nameof(part));
+        if (part.Id == Guid.Empty) throw new ArgumentException("Inventory part ID is required.", nameof(part.Id));
         if (serialNumber is null) throw new ArgumentNullException(nameof(serialNumber));
         if (!Enum.IsDefined(condition)) throw new ArgumentException("Invalid condition", nameof(condition));
         if (location != null)

@@ -19,6 +19,8 @@ public class AircraftMaintenanceDbContext : IdentityDbContext<ApplicationUser, I
     public DbSet<InventoryStock> InventoryStocks => Set<InventoryStock>();
     public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
     public DbSet<InventoryLocation> InventoryLocations => Set<InventoryLocation>();
+    public DbSet<InventorySerialNumber> InventorySerialNumbers => Set<InventorySerialNumber>();
+    public DbSet<InventorySerialNumberHistory> InventorySerialNumberHistories => Set<InventorySerialNumberHistory>();
     public DbSet<User> Users => Set<User>();
     public DbSet<WorkOrderCounter> WorkOrderCounters => Set<WorkOrderCounter>();
     public DbSet<MaintenanceRequestCounter> MaintenanceRequestCounters => Set<MaintenanceRequestCounter>();

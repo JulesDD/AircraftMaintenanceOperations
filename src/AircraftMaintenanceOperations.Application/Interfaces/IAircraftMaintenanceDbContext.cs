@@ -13,6 +13,8 @@ public interface IAircraftMaintenanceDbContext
     DbSet<InventoryTransaction> InventoryTransactions { get; }
     DbSet<InventoryStock> InventoryStocks { get; }
     DbSet<InventoryLocation> InventoryLocations { get; }
+    DbSet<InventorySerialNumber> InventorySerialNumbers { get; }
+    DbSet<InventorySerialNumberHistory> InventorySerialNumberHistories { get; }
     DbSet<User> Users { get; }
     DbSet<WorkOrderCounter> WorkOrderCounters { get; }
     DbSet<MaintenanceRequestCounter> MaintenanceRequestCounters { get; }
