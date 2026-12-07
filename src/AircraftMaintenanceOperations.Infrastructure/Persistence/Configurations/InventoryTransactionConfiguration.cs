@@ -14,19 +14,14 @@ public class InventoryTransactionConfiguration
         builder.Property(it => it.TransactionDate).IsRequired();
         builder.Property(it => it.Reason).HasMaxLength(500);
 
-        builder.HasOne(it => it.InventoryPart)
-            .WithMany()
-            .HasForeignKey(it => it.InventoryPartId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(it => it.WorkOrder)
-            .WithMany()
-            .HasForeignKey(it => it.WorkOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(it => it.InventoryPart).WithMany().HasForeignKey(it => it.InventoryPartId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(it => it.WorkOrder).WithMany().HasForeignKey(it => it.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(it => it.InventoryLocation).WithMany().HasForeignKey(it => it.InventoryLocationId).IsRequired().OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(it => it.InventoryPartId);
         builder.HasIndex(it => it.WorkOrderId);
         builder.HasIndex(it => it.PerformedByUserId);
         builder.HasIndex(it => it.TransactionDate);
+        builder.HasIndex(it => it.InventoryLocationId);
     }
 }

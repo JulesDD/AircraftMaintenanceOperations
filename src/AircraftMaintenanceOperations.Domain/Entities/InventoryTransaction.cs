@@ -10,6 +10,7 @@ public class InventoryTransaction : BaseEntity
     public int QuantityBefore { get; private set; }
     public int QuantityAfter { get; private set; }
     public Guid InventoryLocationId { get; private set; }
+    public InventoryLocation InventoryLocation { get; private set; } = null!;
     public Guid? WorkOrderId { get; private set; }
     public WorkOrder? WorkOrder { get; private set; }
     public Guid PerformedByUserId { get; private set; }

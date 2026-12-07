@@ -468,6 +468,8 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InventoryLocationId");
+
                     b.HasIndex("InventoryPartId");
 
                     b.HasIndex("PerformedByUserId");
@@ -1129,6 +1131,12 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryTransaction", b =>
                 {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryLocation", "InventoryLocation")
+                        .WithMany()
+                        .HasForeignKey("InventoryLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("AircraftMaintenanceOperations.Domain.Entities.InventoryPart", "InventoryPart")
                         .WithMany()
                         .HasForeignKey("InventoryPartId")
@@ -1139,6 +1147,8 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("WorkOrderId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("InventoryLocation");
 
                     b.Navigation("InventoryPart");
 

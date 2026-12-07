@@ -31,8 +31,7 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                 name: "InventoryLocationId",
                 table: "InventoryTransactions",
                 type: "uniqueidentifier",
-                nullable: false,
-                defaultValue: new Guid("00000000-0000-0000-0000-000000000000"));
+                nullable: false);
 
             migrationBuilder.CreateTable(
                 name: "InventoryLocations",
@@ -240,6 +239,11 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_InventoryTransactions_InventoryLocationId",
+                table: "InventoryTransactions",
+                column: "InventoryLocationId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_InventoryParts_PartNumber",
                 table: "InventoryParts",
                 column: "PartNumber",
@@ -314,11 +318,23 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                 table: "InventoryStocks",
                 columns: new[] { "InventoryPartId", "InventoryLocationId", "Condition" },
                 unique: true);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_InventoryTransactions_InventoryLocations_InventoryLocationId",
+                table: "InventoryTransactions",
+                column: "InventoryLocationId",
+                principalTable: "InventoryLocations",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_InventoryTransactions_InventoryLocations_InventoryLocationId",
+                table: "InventoryTransactions");
+
             migrationBuilder.DropTable(
                 name: "InventoryIssues");
 
@@ -339,6 +355,10 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "InventoryLot");
+
+            migrationBuilder.DropIndex(
+                name: "IX_InventoryTransactions_InventoryLocationId",
+                table: "InventoryTransactions");
 
             migrationBuilder.DropIndex(
                 name: "IX_InventoryParts_PartNumber",
