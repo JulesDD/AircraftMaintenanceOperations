@@ -1,6 +1,5 @@
 ﻿namespace AircraftMaintenanceOperations.Application.Features.InventoryTransaction.Commands.AdjustInventory;
 
-
 public class AdjustInventoryCommandHandler(IAircraftMaintenanceDbContext DbContext, ICurrentUserService CurrentUser) : ICommandHandler<AdjustInventoryCommand, AdjustInventoryCommandResult>
 {
     public async Task<AdjustInventoryCommandResult> Handle(AdjustInventoryCommand command, CancellationToken cancellationToken)

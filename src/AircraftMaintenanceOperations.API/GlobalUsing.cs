@@ -1,4 +1,6 @@
-﻿global using AircraftMaintenanceOperations.Application.Common.Exceptions;
+﻿global using AircraftMaintenanceOperations.API.Exceptions;
+global using AircraftMaintenanceOperations.Application.Common.Exceptions;
+global using AircraftMaintenanceOperations.Application.Common.Interfaces;
 global using AircraftMaintenanceOperations.Application.Extensions;
 global using AircraftMaintenanceOperations.Application.Features.Aircraft.Commands.ArchiveAircraft;
 global using AircraftMaintenanceOperations.Application.Features.Aircraft.Commands.CreateAircraft;
@@ -58,8 +60,7 @@ global using MediatR;
 global using Microsoft.AspNetCore.Diagnostics;
 global using Microsoft.AspNetCore.Identity;
 global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.EntityFrameworkCore;
 global using Microsoft.OpenApi.Models;
 global using System.ComponentModel.DataAnnotations;
 global using System.Reflection;
-global using AircraftMaintenanceOperations.API.Exceptions;
-global using AircraftMaintenanceOperations.Application.Common.Interfaces;
