@@ -246,6 +246,12 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("Id");
 
                     b.HasIndex("InventoryLocationId");
@@ -253,7 +259,10 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.HasIndex("InventoryLotId", "InventoryLocationId", "Condition")
                         .IsUnique();
 
-                    b.ToTable("InventoryLotStock");
+                    b.ToTable("InventoryLotStock", t =>
+                        {
+                            t.HasCheckConstraint("CK_InventoryLotStock_Quantity_NonNegative", "[Quantity] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryPart", b =>
@@ -410,6 +419,12 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("Id");
 
                     b.HasIndex("InventoryLocationId");
@@ -417,7 +432,10 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.HasIndex("InventoryPartId", "InventoryLocationId", "Condition")
                         .IsUnique();
 
-                    b.ToTable("InventoryStocks");
+                    b.ToTable("InventoryStocks", t =>
+                        {
+                            t.HasCheckConstraint("CK_InventoryStocks_Quantity_NonNegative", "[Quantity] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryTransaction", b =>

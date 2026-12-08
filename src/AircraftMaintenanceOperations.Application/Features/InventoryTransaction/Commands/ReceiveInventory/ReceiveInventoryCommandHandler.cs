@@ -36,7 +36,7 @@ public class ReceiveInventoryCommandHandler(IAircraftMaintenanceDbContext DbCont
         {
             quantityBefore = stockBalance.Quantity;
 
-            var result = stockBalance.IncreaseQuantity(command.Quantity);
+            var result = stockBalance.IncreaseQuantity(command.Quantity, inventoryLocation);
 
             if (!result.IsSuccess)
                 throw new InvalidOperationException(result.ErrorMessage);

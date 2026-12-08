@@ -29,6 +29,10 @@ public class InventoryLot : BaseEntity
         if (string.IsNullOrWhiteSpace(supplier)) throw new ArgumentException("Supplier is required.", nameof(supplier));
         if (dateReceived == default) throw new ArgumentException("Date received is required.", nameof(dateReceived));
         if (expiryDate.HasValue && expiryDate.Value.Date < dateReceived.Date) throw new ArgumentException("Expiry date cannot be earlier than the date received.", nameof(expiryDate));
+        if (lotNumber.Trim().Length > 50) throw new ArgumentException("Lot number cannot exceed 50 characters.");
+        if (manufacturer.Trim().Length > 50) throw new ArgumentException("Manufacturer cannot exceed 50 characters.");
+        if (supplier.Trim().Length > 50) throw new ArgumentException("Supplier cannot exceed 50 characters.");
+
 
         return new InventoryLot
         {

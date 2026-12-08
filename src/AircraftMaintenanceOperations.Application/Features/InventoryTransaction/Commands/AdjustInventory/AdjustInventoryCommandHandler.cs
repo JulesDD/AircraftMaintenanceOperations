@@ -16,13 +16,12 @@ public class AdjustInventoryCommandHandler(IAircraftMaintenanceDbContext DbConte
 
         var inventoryLocation = await DbContext.InventoryLocations.FirstOrDefaultAsync(l => l.Id == command.InventoryLocationId, cancellationToken);
         if (inventoryLocation is null) throw new InvalidOperationException("Inventory location could not be found.");
-        if (!inventoryLocation.IsActive) throw new InvalidOperationException("Cannot adjust inventory in an inactive location.");
 
         var quantityBefore = inventoryStock.Quantity;
 
         var adjustmentQuantity = Math.Abs(command.AdjustmentQuantity);
 
-        var result = command.AdjustmentQuantity > 0 ? inventoryStock.IncreaseQuantity(adjustmentQuantity) : inventoryStock.DecreaseQuantity(adjustmentQuantity);
+        var result = command.AdjustmentQuantity > 0 ? inventoryStock.IncreaseQuantity(adjustmentQuantity, inventoryLocation) : inventoryStock.DecreaseQuantity(adjustmentQuantity);
 
         if (!result.IsSuccess) throw new InvalidOperationException(result.ErrorMessage);
 

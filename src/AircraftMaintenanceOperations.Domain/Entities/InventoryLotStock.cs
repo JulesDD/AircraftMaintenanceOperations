@@ -9,6 +9,8 @@ public class InventoryLotStock : BaseEntity
     public int Quantity { get; private set; }
     public InventoryCondition Condition { get; private set; }
 
+    public byte[] RowVersion { get; private set; } = null!;
+
     private InventoryLotStock() { }
 
     public static InventoryLotStock Create(
@@ -28,16 +30,23 @@ public class InventoryLotStock : BaseEntity
         {
             InventoryLotId = lot.Id,
             InventoryLocationId = location.Id,
+            Location = location,
             Lot = lot,
             Quantity = quantity,
             Condition = condition
         };
     }
 
-    public DomainResult IncreaseQuantity(int quantity)
+    public DomainResult IncreaseQuantity(int quantity, InventoryLocation location)
     {
         if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
+        ArgumentNullException.ThrowIfNull(location);
+
+        if (location.Id != InventoryLocationId) throw new InvalidOperationException("Inventory location does not match the stock record.");
+        if (!location.IsActive) throw new InvalidOperationException("Cannot increase quantity in an inactive location.");
+
         Quantity += quantity;
+
         return new(true);
     }
 
