@@ -14,7 +14,8 @@ public class ReceiveInventoryCommandHandler(IAircraftMaintenanceDbContext DbCont
 
         var inventoryPart = await DbContext.InventoryParts.FirstOrDefaultAsync(p => p.Id == command.InventoryPartId, cancellationToken);
         if (inventoryPart is null) throw new InvalidOperationException("Inventory part could not be found.");
-
+        if (inventoryPart.TrackingMode != InventoryTrackingMode.Untracked) throw new InvalidOperationException("This receipt workflow only supports untracked inventory. " 
+            + "Use the appropriate lot or serial receipt workflow.");
 
         var inventoryLocation = await DbContext.InventoryLocations.FirstOrDefaultAsync(l => l.Id == command.InventoryLocationId, cancellationToken);
         if (inventoryLocation is null) throw new InvalidOperationException("Inventory location could not be found.");

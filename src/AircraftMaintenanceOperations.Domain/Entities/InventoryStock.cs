@@ -18,15 +18,13 @@ public class InventoryStock : BaseEntity
         InventoryCondition condition)
     {
         if (part == null) throw new ArgumentNullException(nameof(part));
+        if (part.Id == Guid.Empty) throw new ArgumentException("Inventory part ID is required.", nameof(part));
+        if (part.TrackingMode != InventoryTrackingMode.Untracked) throw new InvalidOperationException("Inventory stock records can only be created for untracked parts.");
         if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
         if (location == null) throw new ArgumentNullException(nameof(location));
         if (!location.IsActive) throw new InvalidOperationException("Cannot create stock in an inactive location.");
-        if (!Enum.IsDefined(condition)) throw new ArgumentOutOfRangeException(nameof(condition));
-        if (part.TrackingMode != InventoryTrackingMode.Untracked) throw new InvalidOperationException("Inventory stock records can only be created for untracked parts.");
-        if (part.Id == Guid.Empty) throw new ArgumentException("Inventory part ID is required.", nameof(part));
         if (location.Id == Guid.Empty) throw new ArgumentException("Inventory location ID is required.", nameof(location));
-        if (part.Id == Guid.Empty) throw new ArgumentException("Inventory part ID is required.", nameof(part));
-        if (part.TrackingMode != InventoryTrackingMode.Untracked) throw new InvalidOperationException("Inventory stock records can only be created for untracked parts.");
+        if (!Enum.IsDefined(condition)) throw new ArgumentOutOfRangeException(nameof(condition));
 
         return new InventoryStock
         {

@@ -15,7 +15,6 @@ public class IssueInventoryCommandHandler(IAircraftMaintenanceDbContext DbContex
 
         var inventoryLocation = await DbContext.InventoryLocations.FirstOrDefaultAsync(l => l.Id == command.InventoryLocationId, cancellationToken);
         if (inventoryLocation is null) throw new InvalidOperationException("Inventory location could not be found.");
-        if (!inventoryLocation.IsActive) throw new InvalidOperationException("Cannot issue inventory in an inactive location.");
 
         var workOrder = await DbContext.WorkOrders.FirstOrDefaultAsync(wo => wo.Id == command.WorkOrderId, cancellationToken);
         if (workOrder is null) throw new InvalidOperationException("Work order could not be found.");
@@ -56,14 +55,7 @@ public class IssueInventoryCommandHandler(IAircraftMaintenanceDbContext DbContex
         DbContext.InventoryIssues.Add(inventoryIssue);
         DbContext.InventoryTransactions.Add(inventoryTransaction);
 
-        try
-        {
-            await DbContext.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException ex)
-        {
-            throw new InvalidOperationException($"Failed to save inventory issue: {ex.InnerException?.Message ?? ex.Message}", ex);
-        }
+        await DbContext.SaveChangesAsync(cancellationToken);
 
         return new IssueInventoryCommandResult(inventoryTransaction.Id);
     }
