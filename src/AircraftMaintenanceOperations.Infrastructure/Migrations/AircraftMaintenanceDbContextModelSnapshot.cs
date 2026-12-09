@@ -219,7 +219,7 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.HasIndex("InventoryPartId", "Manufacturer", "LotNumber")
                         .IsUnique();
 
-                    b.ToTable("InventoryLot");
+                    b.ToTable("InventoryLots");
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryLotStock", b =>
@@ -259,7 +259,7 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.HasIndex("InventoryLotId", "InventoryLocationId", "Condition")
                         .IsUnique();
 
-                    b.ToTable("InventoryLotStock", t =>
+                    b.ToTable("InventoryLotStocks", t =>
                         {
                             t.HasCheckConstraint("CK_InventoryLotStock_Quantity_NonNegative", "[Quantity] >= 0");
                         });

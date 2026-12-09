@@ -1,5 +1,4 @@
-﻿
-namespace AircraftMaintenanceOperations.Tests.Application.Features.InventoryTransactions.Commands;
+﻿namespace AircraftMaintenanceOperations.Tests.Application.Features.InventoryTransactions.Commands;
 
 [TestClass]
 public class ReceiveInventoryCommandHandlerTests
