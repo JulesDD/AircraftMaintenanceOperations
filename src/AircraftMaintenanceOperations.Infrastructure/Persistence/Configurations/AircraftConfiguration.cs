@@ -7,7 +7,7 @@ public class AircraftConfiguration : IEntityTypeConfiguration<Aircraft>
         builder.HasKey(a => a.Id);
 
         builder.HasMany(a => a.MaintenanceRequests)
-            .WithOne()
+            .WithOne()  
             .HasForeignKey(mr => mr.AircraftId)
             .OnDelete(DeleteBehavior.Cascade);
 
