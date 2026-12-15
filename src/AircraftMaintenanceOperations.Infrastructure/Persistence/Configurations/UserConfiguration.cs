@@ -9,10 +9,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(x => x.Email).IsUnique();
         builder.Property(x => x.Status).HasConversion<string>();
 
-        builder.HasDiscriminator<string>("Discriminator")
-            .HasValue<User>("User")
-            .HasValue<Pilot>("Pilot")
-            .HasValue<Technician>("Technician");
+        builder.HasDiscriminator<string>("Discriminator").HasValue<User>("User").HasValue<Pilot>("Pilot").HasValue<Technician>("Technician");
 
         builder.Property(x => x.EmployeeNumber).HasMaxLength(50).IsRequired();
         builder.Property(x => x.FirstName).HasMaxLength(50).IsRequired();
@@ -20,5 +17,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.Email).HasMaxLength(50).IsRequired();
         builder.Property(x => x.PhoneNumber).HasMaxLength(20);
 
+        builder.HasOne(u => u.HomeBranch).WithMany().HasForeignKey(u => u.HomeBranchId).OnDelete(DeleteBehavior.Restrict);
     }
 }

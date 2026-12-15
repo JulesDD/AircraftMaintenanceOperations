@@ -9,10 +9,8 @@ public class AircraftMaintenanceDbContext : IdentityDbContext<ApplicationUser, I
     }
 
     public DbSet<Aircraft> Aircrafts => Set<Aircraft>();
-    public DbSet<Pilot> Pilots => Set<Pilot>();
-    public DbSet<Technician> Technicians => Set<Technician>();
-    public DbSet<MaintenanceRequest> MaintenanceRequests => Set<MaintenanceRequest>();
-    public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
+    public DbSet<AircraftBranchHistory> AircraftBranchHistories => Set<AircraftBranchHistory>();
+    public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<InventoryPart> InventoryParts => Set<InventoryPart>();
     public DbSet<InventoryUsage> InventoryUsages => Set<InventoryUsage>();
     public DbSet<InventoryIssue> InventoryIssues => Set<InventoryIssue>();
@@ -23,9 +21,15 @@ public class AircraftMaintenanceDbContext : IdentityDbContext<ApplicationUser, I
     public DbSet<InventorySerialNumberHistory> InventorySerialNumberHistories => Set<InventorySerialNumberHistory>();
     public DbSet<InventoryLot> InventoryLots => Set<InventoryLot>();
     public DbSet<InventoryLotStock> InventoryLotStocks => Set<InventoryLotStock>();
-    public DbSet<User> Users => Set<User>();
-    public DbSet<WorkOrderCounter> WorkOrderCounters => Set<WorkOrderCounter>();
     public DbSet<MaintenanceRequestCounter> MaintenanceRequestCounters => Set<MaintenanceRequestCounter>();
+    public DbSet<MaintenanceRequest> MaintenanceRequests => Set<MaintenanceRequest>();
+    public DbSet<Organization> Organizations => Set<Organization>();
+    public DbSet<Pilot> Pilots => Set<Pilot>();
+    public DbSet<Technician> Technicians => Set<Technician>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<UserBranchAuthorization> UserBranchAuthorizations => Set<UserBranchAuthorization>();
+    public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
+    public DbSet<WorkOrderCounter> WorkOrderCounters => Set<WorkOrderCounter>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

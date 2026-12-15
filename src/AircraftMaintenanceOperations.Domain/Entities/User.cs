@@ -7,6 +7,8 @@ public class User : BaseEntity
     public string? LastName { get; protected set; } = string.Empty;
     public string? Email { get; protected set; } = string.Empty;
     public string? PhoneNumber { get; protected set; } = string.Empty;
+    public Guid? HomeBranchId { get; set; }
+    public Branch? HomeBranch { get; set; }
     public Role Role { get; protected set; }
     public EmploymentStatus Status { get; protected set; }
 

@@ -13,7 +13,10 @@ public class Aircraft : BaseEntity
     public DateTime LastMaintenanceDate { get; set; }
     public DateTime? NextMaintenanceDate { get; set; }
     public Guid? CurrentPilotId { get; set; }
-
+    public Guid? ResponsibleBranchId { get; set; }
+    public Guid? CurrentBranchId { get; set; }
+    public Branch? ResponsibleBranch { get; set; }
+    public Branch? CurrentBranch { get; set; }
     public Pilot? CurrentPilot { get; set; } = null!;
     public IEnumerable<MaintenanceRequest> MaintenanceRequests { get; set; } = new List<MaintenanceRequest>();
     public IEnumerable<WorkOrder> WorkOrders { get; set; } = new List<WorkOrder>();

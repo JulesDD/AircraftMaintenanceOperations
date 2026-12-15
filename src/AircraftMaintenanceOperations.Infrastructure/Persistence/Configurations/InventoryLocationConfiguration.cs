@@ -1,7 +1,6 @@
-﻿
-namespace AircraftMaintenanceOperations.Infrastructure.Persistence.Configurations;
+﻿namespace AircraftMaintenanceOperations.Infrastructure.Persistence.Configurations;
 
-internal class InventoryLocationConfiguration : IEntityTypeConfiguration<InventoryLocation>
+public class InventoryLocationConfiguration : IEntityTypeConfiguration<InventoryLocation>
 {
     public void Configure(EntityTypeBuilder<InventoryLocation> builder)
     {
