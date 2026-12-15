@@ -1,5 +1,4 @@
-﻿
-namespace AircraftMaintenanceOperations.Domain.Entities;
+﻿namespace AircraftMaintenanceOperations.Domain.Entities;
 
 public class AircraftBranchHistory : BaseEntity
 {

@@ -1,5 +1,4 @@
-﻿
-namespace AircraftMaintenanceOperations.Infrastructure.Persistence.Configurations;
+﻿namespace AircraftMaintenanceOperations.Infrastructure.Persistence.Configurations;
 
 public class AircraftBranchHistoryConfiguration : IEntityTypeConfiguration<AircraftBranchHistory>
 {
