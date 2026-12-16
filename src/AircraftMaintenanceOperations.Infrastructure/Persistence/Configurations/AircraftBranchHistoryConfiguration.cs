@@ -10,7 +10,7 @@ public class AircraftBranchHistoryConfiguration : IEntityTypeConfiguration<Aircr
         builder.Property(h => h.ChangedAt).IsRequired();
         builder.Property(h => h.Reason).IsRequired().HasMaxLength(500);
 
-        builder.HasOne(h => h.Aircraft).WithMany().HasForeignKey(h => h.AircraftId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(h => h.Aircraft).WithMany(a => a.BranchHistory).HasForeignKey(h => h.AircraftId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(h => h.PreviousBranch).WithMany().HasForeignKey(h => h.PreviousBranchId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(h => h.NewBranch).WithMany().HasForeignKey(h => h.NewBranchId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(h => h.ChangedByUser).WithMany().HasForeignKey(h => h.ChangedByUserId).OnDelete(DeleteBehavior.Restrict);

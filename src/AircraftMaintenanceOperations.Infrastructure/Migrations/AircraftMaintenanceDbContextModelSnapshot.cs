@@ -36,6 +36,9 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                         .HasMaxLength(4)
                         .HasColumnType("nvarchar(4)");
 
+                    b.Property<Guid?>("CurrentBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("CurrentPilotId")
                         .HasColumnType("uniqueidentifier");
 
@@ -61,6 +64,9 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.Property<DateTime?>("NextMaintenanceDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("ResponsibleBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("SerialNumber")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -80,14 +86,142 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CurrentBranchId");
+
                     b.HasIndex("CurrentPilotId")
                         .IsUnique()
                         .HasFilter("[CurrentPilotId] IS NOT NULL");
+
+                    b.HasIndex("ResponsibleBranchId");
 
                     b.HasIndex("TailNumber")
                         .IsUnique();
 
                     b.ToTable("Aircrafts");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.AircraftBranchHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AircraftId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ChangeType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("ChangedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("NewBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("PreviousBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("AircraftId", "ChangedAt");
+
+                    b.HasIndex("NewBranchId", "ChangedAt");
+
+                    b.HasIndex("PreviousBranchId", "ChangedAt");
+
+                    b.ToTable("AircraftBranchHistories");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.Branch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AddressLine1")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("AddressLine2")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("AirportIcaoCode")
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ProvinceState")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("Branches");
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryIssue", b =>
@@ -620,6 +754,39 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.ToTable("MaintenanceRequestCounters", (string)null);
                 });
 
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.Organization", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Organizations");
+                });
+
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -649,6 +816,9 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<Guid?>("HomeBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -673,11 +843,71 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("HomeBranchId");
+
                     b.ToTable("Users");
 
                     b.HasDiscriminator().HasValue("User");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.UserBranchAuthorization", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AuthorizationReason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("AuthorizedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EffectiveFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EffectiveUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("RevokedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorizedByUserId");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("RevokedByUserId");
+
+                    b.HasIndex("UserId", "BranchId");
+
+                    b.ToTable("UserBranchAuthorizations");
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.WorkOrder", b =>
@@ -1027,12 +1257,70 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.Aircraft", b =>
                 {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Branch", "CurrentBranch")
+                        .WithMany()
+                        .HasForeignKey("CurrentBranchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Pilot", "CurrentPilot")
                         .WithOne()
                         .HasForeignKey("AircraftMaintenanceOperations.Domain.Entities.Aircraft", "CurrentPilotId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Branch", "ResponsibleBranch")
+                        .WithMany()
+                        .HasForeignKey("ResponsibleBranchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CurrentBranch");
+
                     b.Navigation("CurrentPilot");
+
+                    b.Navigation("ResponsibleBranch");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.AircraftBranchHistory", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Aircraft", "Aircraft")
+                        .WithMany("BranchHistory")
+                        .HasForeignKey("AircraftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.User", "ChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Branch", "NewBranch")
+                        .WithMany()
+                        .HasForeignKey("NewBranchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Branch", "PreviousBranch")
+                        .WithMany()
+                        .HasForeignKey("PreviousBranchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Aircraft");
+
+                    b.Navigation("ChangedByUser");
+
+                    b.Navigation("NewBranch");
+
+                    b.Navigation("PreviousBranch");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.Branch", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Organization", "Organization")
+                        .WithMany("Branches")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.InventoryIssue", b =>
@@ -1203,6 +1491,50 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
                     b.Navigation("Aircraft");
                 });
 
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.User", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Branch", "HomeBranch")
+                        .WithMany()
+                        .HasForeignKey("HomeBranchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("HomeBranch");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.UserBranchAuthorization", b =>
+                {
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.User", "AuthorizedBy")
+                        .WithMany()
+                        .HasForeignKey("AuthorizedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.User", "RevokedBy")
+                        .WithMany()
+                        .HasForeignKey("RevokedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AircraftMaintenanceOperations.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AuthorizedBy");
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("RevokedBy");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.WorkOrder", b =>
                 {
                     b.HasOne("AircraftMaintenanceOperations.Domain.Entities.Aircraft", "Aircraft")
@@ -1284,9 +1616,16 @@ namespace AircraftMaintenanceOperations.Infrastructure.Migrations
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.Aircraft", b =>
                 {
+                    b.Navigation("BranchHistory");
+
                     b.Navigation("MaintenanceRequests");
 
                     b.Navigation("WorkOrders");
+                });
+
+            modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.Organization", b =>
+                {
+                    b.Navigation("Branches");
                 });
 
             modelBuilder.Entity("AircraftMaintenanceOperations.Domain.Entities.WorkOrder", b =>
