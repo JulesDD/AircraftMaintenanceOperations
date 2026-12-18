@@ -17,6 +17,7 @@ public class ChangeAircraftResponsibleBranchCommandHandler(IAircraftMaintenanceD
         if (responsibleBranch is null) throw new InvalidOperationException("Responsible branch could not be found.");
 
         var result = aircraft.ChangeResponsibleBranch(responsibleBranch, request.Notes, domainUserId);
+        if (!result.IsSuccess) throw new InvalidOperationException(result.ErrorMessage);
 
         await DbContext.SaveChangesAsync(cancellationToken);
         return new ChangeAircraftResponsibleBranchResult(result.IsSuccess, request.Notes);

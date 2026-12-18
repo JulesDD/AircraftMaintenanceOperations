@@ -1,6 +1,4 @@
-﻿using AircraftMaintenanceOperations.Domain.Entities;
-
-namespace AircraftMaintenanceOperations.Domain.Common;
+﻿namespace AircraftMaintenanceOperations.Domain.Common;
 
 public abstract class BaseEntity
 {
