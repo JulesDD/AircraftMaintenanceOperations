@@ -6,18 +6,18 @@ public class InventoryIssue : BaseEntity
     public Guid InventoryPartId { get; private set; }
     public InventoryPart InventoryPart { get; private set; } = null!;
     public Guid WorkOrderId { get; private set; }
-    public WorkOrder WorkOrder { get; private set; } = null;
+    public WorkOrder WorkOrder { get; private set; } = null!;
     public Guid InventoryLocationId { get; private set; }
-    public InventoryLocation InventoryLocation { get; private set; } = null;
+    public InventoryLocation InventoryLocation { get; private set; } = null!;
     public InventoryCondition Condition { get; private set; }
+    public Guid? MaterialRequestLineId { get; private set; }
+    public MaterialRequestLine? MaterialRequestLine { get; private set; }
     public int QuantityIssued { get; private set; }
     public Guid IssuedByUserId { get; private set; }
     public DateTime DateIssued { get; private set; }
     public string? Notes { get; private set; }
 
-    private InventoryIssue()
-    {
-    }
+    private InventoryIssue() {}
 
     public static InventoryIssue Create(
         Guid inventoryPartId,
